@@ -90,6 +90,11 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .alert h2{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:8px;align-items:center;margin:0}
 .alert h2 svg{width:20px;height:20px;color:var(--warn)}
 .alert p{margin:8px 0 0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.alert{cursor:pointer}
+.alert .sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.alert .more{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:#ffd08a;background:none;border:0;padding:0}
+.alert:active{transform:scale(.99)}
+.mlink{color:#9cc9ff;text-decoration:underline}
 .alert .meta{font-size:11.5px;color:var(--ink-2)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .link{font-size:12.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
@@ -426,13 +431,35 @@ var PROVS=['Panamá','Panamá Oeste','Colón','Coclé','Veraguas','Herrera','Los
 var PROV_ORDER=PROVS.slice().sort(function(a,b){return b.length-a.length});
 function provOf(p){var r=norm(p.region||'');for(var i=0;i<PROV_ORDER.length;i++){if(r.indexOf(norm(PROV_ORDER[i]))>=0)return PROV_ORDER[i]}return null}
 function alertApplies(a,prov){var l=a.provincias;if(!l||!l.length||!prov)return true;var n=norm(prov);return l.some(function(x){return norm(x)===n})}
+function alertKey(a){return (a.fecha||'')+'|'+(a.titulo||'').slice(0,40)}
+function fmtAl(x){return x?x.slice(8,10)+'/'+x.slice(5,7)+' '+t12(x):''}
+function showAlert(k){
+  var a=alerts.filter(function(x){return alertKey(x)===k})[0];if(!a)return;
+  var zonas=a.provincias&&a.provincias.length?a.provincias.join(', '):'Todo el país';
+  $('#mTitle').textContent='Aviso del '+(a.fuente||'IMHPA');
+  var h=(a.titulo?'<p class="mval" style="font-size:22px;font-weight:600">'+esc(a.titulo)+'</p>':'')
+   +'<div class="msec">Qué dice el aviso</div><p class="mtxt" style="white-space:pre-wrap">'+esc(a.texto)+'</p>'
+   +(a.recomendacion?'<div class="msec">Recomendación</div><p class="mtxt">'+esc(a.recomendacion)+'</p>':'')
+   +'<div class="msec">Zonas</div><p class="mtxt">'+esc(zonas)+'</p>'
+   +'<div class="msec">Vigencia</div><p class="mtxt">'+(a.fecha?'Desde: '+esc(fmtAl(a.fecha)):'')+(a.vigente_hasta?'<br>Hasta: '+esc(fmtAl(a.vigente_hasta)):'')+'</p>'
+   +'<div class="msec">Emitido por</div><p class="mtxt">'+esc(a.fuente||'IMHPA')+'<br><a class="mlink" href="https://www.imhpa.gob.pa/" target="_blank" rel="noopener noreferrer">Ver sitio oficial del IMHPA</a></p>';
+  $('#mBody').innerHTML=h;open('#scrimMetric');
+}
+
+function alertSummary(a){
+  var t=String(a.texto||'').replace(/\s+/g,' ').trim(),ss=t.match(/[^.!?]+[.!?]+/g)||[t];
+  if(ss.length>1){var f=norm(ss[0]).replace(/[^a-z ]/g,'').trim(),ti=norm(a.titulo||'').replace(/[^a-z ]/g,'').trim();
+    if(/^aviso/.test(f)||(ti&&(f.indexOf(ti)>=0||ti.indexOf(f)>=0)))ss.shift()}
+  return ss.slice(0,1).join(' ').trim();
+}
 function alertHtml(){
   var prov=provOf(places[active]),all=activeAlerts(alerts),h='';
   var mine=all.filter(function(a){return alertApplies(a,prov)}),others=all.filter(function(a){return !alertApplies(a,prov)});
   mine.forEach(function(a){
     var when=a.fecha?a.fecha.slice(8,10)+'/'+a.fecha.slice(5,7)+' '+t12(a.fecha):'';
     var zonas=a.provincias&&a.provincias.length?'Zonas: '+a.provincias.join(', '):'Todo el país';
-    h+='<div class="card alert" role="alert"><h2>'+WARN+esc(a.fuente||'IMHPA')+' · Aviso</h2>'+(a.titulo?'<p style="font-weight:700">'+esc(a.titulo)+'</p>':'')+'<p>'+esc(a.texto)+'</p><div class="meta" style="margin-top:8px">'+esc(zonas)+(when?' · Publicado: '+esc(when):'')+'</div></div>';
+    var key=(a.fecha||'')+'|'+(a.titulo||'').slice(0,40);
+    h+='<div class="card alert" role="button" tabindex="0" data-al="'+esc(key)+'"><h2>'+WARN+esc(a.fuente||'IMHPA')+' · Aviso</h2>'+(a.titulo?'<p style="font-weight:700">'+esc(a.titulo)+'</p>':'')+'<p class="sum">'+esc(a.resumen||alertSummary(a))+'</p><div class="meta" style="margin-top:8px">'+esc(zonas)+(when?' · Publicado: '+esc(when):'')+'</div><span class="more">Ver detalles ›</span></div>';
   });
   if(!mine.length)h+='<div class="addalert">Sin avisos registrados'+(prov?' para '+esc(prov):'')+'. Consulta siempre al <a class="link" href="https://www.imhpa.gob.pa/" target="_blank" rel="noopener noreferrer">IMHPA</a>.</div>';
   if(others.length){var z=[];others.forEach(function(a){(a.provincias||[]).forEach(function(x){if(z.indexOf(x)<0)z.push(x)})});h+='<div class="addalert">Hay avisos vigentes en otras zonas: '+esc(z.join(', '))+'.</div>'}
@@ -610,6 +637,7 @@ document.addEventListener('click',function(e){
   if(t.closest('#btnAdd')){open('#scrimSearch');showResults('');return}
   if(t.closest('#btnList')){renderSaved();open('#scrimList');return}
   if(t.closest('#btnRef')){refresh(true);return}
+  var al=t.closest('[data-al]');if(al&&!t.closest('a')){showAlert(al.dataset.al);return}
   var mt=t.closest('[data-m]');if(mt){showMetric(mt.dataset.m);return}
   if(t.closest('#radarMap')||t.closest('#btnOpenMap')){openFull();return}
   if(t.closest('#btnClose')){closeFull();return}
@@ -621,7 +649,7 @@ document.addEventListener('click',function(e){
   if(t.closest('#alertClear')){genAlerts(true);return}
   if(t.closest('#alertCopy')){var ta=$('#jsonOut');ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(function(){$('#alertCopy').textContent='Copiado'},function(){$('#alertCopy').textContent=ok?'Copiado':'Selecciona y copia'})}else{$('#alertCopy').textContent=ok?'Copiado':'Selecciona y copia'}return}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeFull()}if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.m){e.preventDefault();showMetric(e.target.dataset.m)}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();closeFull()}if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.m||e.target.dataset.al)){e.preventDefault();e.target.dataset.m?showMetric(e.target.dataset.m):showAlert(e.target.dataset.al)}});
 
 function genAlerts(clear){
   var list=[];
