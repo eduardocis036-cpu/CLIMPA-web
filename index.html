@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClimPa">
-<meta name="climpa-version" content="11">
+<meta name="climpa-version" content="12">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
@@ -148,6 +148,44 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .leaflet-control-attribution a{color:var(--ink-2)!important}
 .mapfull{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;background:#0b1220;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .mapfull.show{display:flex}
+.mapfull:not(.pick) #pickBar{display:none}
+.mapfull.pick .mapctl:not(#pickBar){display:none}
+.plscreen{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;background:#0b1220;padding-top:env(safe-area-inset-top,0px)}
+.plscreen.show{display:flex}
+.plhead{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px}
+.plhead h2{margin:0;font-size:32px;font-weight:700}
+.plhead .row{display:flex;align-items:center;gap:6px}
+.pill{border-radius:99px;padding:9px 16px;font-weight:600;font-size:14px;background:rgba(255,255,255,.14)}
+.plbody{flex:1;overflow:auto;padding:8px 16px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.plfoot{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:#0b1220;border-top:1px solid var(--glass-line)}
+.plfoot .row{display:flex;gap:8px;margin-top:8px}
+.plfoot .btn{flex:1;padding:10px 8px;font-size:13px}
+.pcard{position:relative;display:block;width:100%;text-align:left;border-radius:22px;padding:14px 16px;margin-bottom:10px;min-height:98px;color:#fff;border:1px solid rgba(255,255,255,.12);background:#24324a;cursor:pointer}
+.pcard .t1{font-size:20px;font-weight:700;max-width:62%}
+.pcard .t2{font-size:12.5px;opacity:.85}
+.pcard .tt{position:absolute;right:16px;top:8px;font-size:44px;font-weight:300;line-height:1.1}
+.pcard .cd{position:absolute;left:16px;bottom:12px;font-size:13px;max-width:55%}
+.pcard .hl{position:absolute;right:16px;bottom:12px;font-size:13px}
+.pcard .del{position:absolute;left:-6px;top:-6px;width:28px;height:28px;border-radius:50%;background:#e5484d;color:#fff;display:none;font-size:14px;line-height:28px;text-align:center}
+.plscreen.edit .pcard .del{display:block}
+.pvbar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:8;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
+.pvbar .ib{pointer-events:auto;background:rgba(30,40,58,.85);border:1px solid var(--glass-line);font-size:24px}
+.pvbar[hidden]{display:none}
+body.pvmode .bar{display:none}
+body.pvmode #app{padding-top:50px}
+.pcard.clear-day{background:linear-gradient(180deg,#1c5d99,#4a9ad4 50%,#8ec9ee)}
+.pcard.partly-day{background:linear-gradient(180deg,#2f6a9e,#6a9cc4 50%,#a9c4d8)}
+.pcard.cloudy-day{background:linear-gradient(180deg,#4b5868,#6b7888 45%,#8a96a3)}
+.pcard.rain-day{background:linear-gradient(180deg,#2a3648,#3f5068 50%,#5a6c82)}
+.pcard.storm-day{background:linear-gradient(180deg,#161c2e,#2a3048 50%,#3d4260)}
+.pcard.fog-day{background:linear-gradient(180deg,#5a6670,#7d8890 50%,#9aa3aa)}
+.pcard.clear-night{background:linear-gradient(180deg,#050a18,#0f1b38 55%,#1b2c52)}
+.pcard.partly-night{background:linear-gradient(180deg,#070c1a,#131f3a 55%,#212f4c)}
+.pcard.cloudy-night{background:linear-gradient(180deg,#0d121c,#19212f 55%,#273040)}
+.pcard.rain-night{background:linear-gradient(180deg,#080e18,#131c2a 55%,#202c3d)}
+.pcard.storm-night{background:linear-gradient(180deg,#05080f,#0f1422 55%,#1d2236)}
+.pcard.fog-night{background:linear-gradient(180deg,#10151b,#1c242b 55%,#2a343b)}
+
 .mapbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;font-weight:600}
 #bigMap{flex:1;min-height:0;touch-action:none}
 .mapctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px}
@@ -240,30 +278,24 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.45}
   <div class="pill">
     <button class="ib" id="btnList" aria-label="Lugares guardados"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
     <div class="dots" id="dots"></div>
-    <button class="ib" id="btnAdd" aria-label="Buscar un lugar"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
     <button class="ib" id="btnRef" aria-label="Actualizar"><svg class="i" id="refIcon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
   </div>
 </div>
-
-<div class="scrim" id="scrimSearch"><div class="sheet" role="dialog" aria-label="Buscar un lugar">
-  <h3>Buscar un lugar <button class="ib" data-close aria-label="Cerrar">✕</button></h3>
-  <button class="btn" id="btnGeo" type="button" style="width:100%;margin-bottom:10px">📍 Usar mi ubicación</button>
-  <input class="field" id="q" type="search" placeholder="Ciudad, distrito o barriada" autocomplete="off">
-  <div class="list" id="results"></div>
-  <p class="hint" id="searchHint"></p>
-</div></div>
 
 <div class="scrim" id="scrimGeo"><div class="sheet" role="dialog" aria-label="Usar tu ubicación">
   <h3>¿Ver el clima donde estás? <button class="ib" data-close aria-label="Cerrar">✕</button></h3>
   <p class="mtxt">ClimPa puede usar tu ubicación una sola vez para abrir el lugar de Panamá más cercano a ti y mostrarte los avisos de tu provincia. Tu ubicación no se guarda en ningún servidor de ClimPa. Si tu lugar no está en la lista, se consulta el clima con tus coordenadas aproximadas en Open-Meteo.</p>
   <div class="row" style="margin-top:14px"><button class="btn" id="geoYes" type="button">Usar mi ubicación</button><button class="btn ghost" id="geoNo" type="button">Ahora no</button></div>
-  <p class="hint">Si cambias de idea, toca la lupa y luego "Usar mi ubicación".</p>
+  <p class="hint">Si cambias de idea, abre la lista de lugares y toca "Mi ubicación".</p>
 </div></div>
 
-<div class="scrim" id="scrimList"><div class="sheet" role="dialog" aria-label="Lugares guardados">
-  <h3>Mis lugares <button class="ib" data-close aria-label="Cerrar">✕</button></h3>
-  <div class="list" id="saved"></div>
-</div></div>
+<div class="plscreen" id="plScreen" role="dialog" aria-label="Lugares">
+  <div class="plhead"><h2>Lugares</h2><div class="row"><button class="pill" id="plEdit" type="button">Editar</button><button class="ib" id="plClose" type="button" aria-label="Cerrar">✕</button></div></div>
+  <div class="plbody" id="plBody"><div id="plCards"></div><div class="list" id="results" hidden></div><p class="hint" id="searchHint"></p></div>
+  <div class="plfoot"><input class="field" id="q" type="search" placeholder="Buscar un lugar de Panamá" autocomplete="off"><div class="row"><button class="btn ghost" id="btnGeo" type="button">📍 Mi ubicación</button><button class="btn ghost" id="btnPick" type="button">🗺️ Elegir en el mapa</button></div></div>
+</div>
+
+<div class="pvbar" id="pvbar" hidden><button class="ib" id="pvClose" type="button" aria-label="Cancelar">✕</button><button class="ib" id="pvAdd" type="button" aria-label="Añadir a mis lugares">+</button></div>
 
 <div class="scrim" id="scrimAlert"><div class="sheet" role="dialog" aria-label="Preparar aviso">
   <h3>Preparar aviso <button class="ib" data-close aria-label="Cerrar">✕</button></h3>
@@ -303,9 +335,10 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.45}
 <div class="ptr" id="ptr" aria-hidden="true"><svg class="i" id="ptrIcon" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
 
 <div class="mapfull" id="mapFull" role="dialog" aria-label="Mapa de radar">
-  <div class="mapbar"><span>Radar de lluvia · Panamá</span><button class="ib" id="btnClose" aria-label="Cerrar mapa">✕</button></div>
+  <div class="mapbar"><span id="mapTitle">Radar de lluvia · Panamá</span><button class="ib" id="btnClose" aria-label="Cerrar mapa">✕</button></div>
   <div id="bigMap"></div>
   <div class="mapctl"><button class="btn ghost" id="btnMine">Mi lugar</button><button class="btn ghost" id="btnCountry">Todo el país</button><button class="btn ghost" id="btnPlay">Pausa</button><span class="meta" id="bigTime"></span></div>
+  <div class="mapctl" id="pickBar"><span class="meta" style="margin:0" id="pickHint">Toca el mapa para elegir el punto</span><button class="btn" id="pickOk" type="button" disabled>Usar este punto</button></div>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -344,7 +377,8 @@ var active=Math.min(store.get('climpa_active',0)||0,places.length-1);
 var ADMIN=false;
 try{if(location.hash==='#admin')localStorage.setItem('climpa_admin','1');if(location.hash==='#admin-off')localStorage.removeItem('climpa_admin');ADMIN=localStorage.getItem('climpa_admin')==='1'||location.hash==='#admin'}catch(e){ADMIN=location.hash==='#admin'}
 var alerts=store.get('climpa_alerts',[]);
-function save(){store.set('climpa_places',places);store.set('climpa_active',active)}
+var pvPrev=0;
+function save(){var ps=places.filter(function(x){return !x.pv}),ai=(places[active]&&places[active].pv)?Math.min(pvPrev,ps.length-1):active;store.set('climpa_places',ps);store.set('climpa_active',Math.max(0,ai))}
 
 /* ---------- Clima: códigos, iconos, formato ---------- */
 var WMO={0:['Despejado','clear'],1:['Mayormente despejado','partly'],2:['Parcialmente nublado','partly'],3:['Nublado','cloudy'],45:['Niebla','fog'],48:['Niebla','fog'],
@@ -415,7 +449,7 @@ function model(d){
 }
 
 /* ---------- Estado ---------- */
-var W=null,status='loading',reqId=0,VERSION=11,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
+var W=null,status='loading',reqId=0,VERSION=12,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
 
 function loadExtra(p){AQ=store.get(aqKey(p),null);MAR=store.get(marKey(p),null)}
 function fetchAQ(p){
@@ -627,7 +661,7 @@ function render(){
   ensurePreview();
   dots();
 }
-function dots(){$('#dots').innerHTML=places.map(function(p,i){return '<button class="'+(i===active?'on':'')+'" data-i="'+i+'" aria-label="'+esc(p.name)+'"></button>'}).join('')}
+function dots(){$('#dots').innerHTML=places.map(function(p,i){if(p.pv)return '';return '<button class="'+(i===active?'on':'')+'" data-i="'+i+'" aria-label="'+esc(p.name)+'"></button>'}).join('')}
 
 /* ---------- Detalle de tarjetas ---------- */
 function metricDetail(k,w){
@@ -754,7 +788,7 @@ function openFull(){
   var p=places[active];
   $('#mapFull').classList.add('show');lockScroll();
   if(!big){
-    big=baseMap($('#bigMap'),{zoomControl:true});
+    big=baseMap($('#bigMap'),{zoomControl:true});big.on('click',onBigClick);
     L.control.attribution({prefix:false}).addTo(big).addAttribution('© OpenStreetMap · Radar: RainViewer');
     bigMarker=L.marker([p.lat,p.lon],{icon:dotIcon(),interactive:false,keyboard:false}).addTo(big);
     big.setView([p.lat,p.lon],7);
@@ -769,11 +803,11 @@ function openFull(){
   }
   setTimeout(function(){big.invalidateSize()},80);
 }
-function closeFull(){$('#mapFull').classList.remove('show');unlockScroll();clearInterval(bigTimer)}
+function closeFull(){$('#mapFull').classList.remove('show','pick');unlockScroll();clearInterval(bigTimer);pickMode=false;pickLL=null;$('#mapTitle').textContent='Radar de lluvia · Panamá';if(pickMarker&&big){big.removeLayer(pickMarker);pickMarker=null}}
 
 /* ---------- Hojas y eventos ---------- */
 function open(id){var s=$(id);s.classList.add('show');lockScroll();var f=s.querySelector('input,textarea');if(f&&id!=='#scrimAlert')setTimeout(function(){f.focus()},350)}
-function closeAll(){document.querySelectorAll('.scrim').forEach(function(s){s.classList.remove('show')});unlockScroll()}
+function closeAll(){document.querySelectorAll('.scrim').forEach(function(s){s.classList.remove('show')});$('#plScreen').classList.remove('show');unlockScroll()}
 var lockY=null;
 function lockScroll(){if(lockY!==null)return;lockY=window.pageYOffset||0;document.body.style.top=(-lockY)+'px';document.body.classList.add('sheet-open')}
 function unlockScroll(){if(lockY===null)return;var y=lockY;lockY=null;document.body.classList.remove('sheet-open');document.body.style.top='';window.scrollTo(0,y)}
@@ -784,8 +818,7 @@ document.addEventListener('click',function(e){
   var t=e.target;
   if(t.closest('[data-close]')||t.classList.contains('scrim')){closeAll();return}
   var d=t.closest('.dots button');if(d){go(+d.dataset.i);return}
-  if(t.closest('#btnAdd')){open('#scrimSearch');showResults('');return}
-  if(t.closest('#btnList')){renderSaved();open('#scrimList');return}
+  if(t.closest('#btnList')){openPlaces();return}
   if(t.closest('#btnRef')){refresh(true);return}
   var al=t.closest('[data-al]');if(al&&!t.closest('a')){showAlert(al.dataset.al);return}
   if(t.closest('#installOk')){store.set('climpa_install_dismissed',true);var ic=$('#installCard');if(ic)ic.remove();return}
@@ -832,26 +865,91 @@ function genAlerts(clear){
 
 function go(i){
   if(i<0||i>=places.length||(i===active&&W))return;
-  active=i;save();closeAll();dots();moveMarkers();
+  active=i;save();closeAll();dots();syncPv();moveMarkers();
   var c=store.get(cacheKey(places[i]),null);
   loadExtra(places[i]);
   if(c){W=c;status='loading';render()}else{W=null;status='loading';toast('Cargando '+places[i].name+'…')}
   refresh();window.scrollTo(0,0);
 }
 
-function renderSaved(){
-  $('#saved').innerHTML=places.map(function(p,i){return '<div class="item"><button style="text-align:left;flex:1" data-pick="'+i+'"><b>'+esc(p.name)+(i===active?' ✓':'')+'</b><span>'+esc(p.region||'Panamá')+'</span></button>'+(places.length>1?'<button class="x" data-del="'+i+'" aria-label="Quitar '+esc(p.name)+'">✕</button>':'')+'</div>'}).join('');
+var editMode=false,cardsLoaded=false;
+function cardHtml(p,i){
+  var w=store.get(cacheKey(p),null),k=w?(w.cond==='drizzle'?'rain':w.cond)+'-'+(w.day?'day':'night'):'';
+  return '<div class="pcard '+esc(k)+'" role="button" tabindex="0" data-pick="'+i+'"><div class="del" role="button" data-del="'+i+'" aria-label="Quitar '+esc(p.name)+'">✕</div><div class="t1">'+esc(p.name)+(i===active?' ✓':'')+'</div><div class="t2">'+esc(p.region||'Panamá')+'</div><div class="tt">'+(w?w.temp+'°':'—')+'</div><div class="cd">'+(w?esc(w.desc):(cardsLoaded?'Sin datos':'Cargando…'))+'</div><div class="hl">'+(w?'Máx: '+w.hi+'°  Mín: '+w.lo+'°':'')+'</div></div>';
 }
-$('#saved').addEventListener('click',function(e){
-  var pk=e.target.closest('[data-pick]'),dl=e.target.closest('[data-del]');
-  if(pk){go(+pk.dataset.pick)}
-  if(dl){var i=+dl.dataset.del,was=i===active;places.splice(i,1);if(was){var na=Math.min(i,places.length-1);active=-1;go(na)}else{if(i<active)active--;save();renderSaved();dots()}}
+function renderCards(){$('#plCards').innerHTML=places.map(function(p,i){return p.pv?'':cardHtml(p,i)}).join('')}
+function fillCards(){
+  var todo=places.filter(function(p){var c=store.get(cacheKey(p),null);return !p.pv&&(!c||Date.now()-(c.fetched||0)>30*60*1000)}).slice(0,12);
+  (function next(){var p=todo.shift();if(!p){cardsLoaded=true;if($('#plScreen').classList.contains('show')&&!$('#q').value.trim())renderCards();return}
+    fetchWeather(p).then(function(d){store.set(cacheKey(p),model(d))}).catch(function(){}).then(function(){if($('#plScreen').classList.contains('show')&&!$('#q').value.trim())renderCards();next()});
+  })();
+}
+function openPlaces(){
+  $('#plScreen').classList.add('show');$('#plScreen').classList.toggle('edit',editMode);$('#plEdit').textContent=editMode?'Listo':'Editar';lockScroll();
+  cardsLoaded=false;online=[];$('#q').value='';$('#results').hidden=true;$('#plCards').hidden=false;$('#searchHint').textContent='';
+  renderCards();fillCards();
+}
+function closePlaces(){$('#plScreen').classList.remove('show');unlockScroll()}
+$('#plClose').addEventListener('click',closePlaces);
+$('#plEdit').addEventListener('click',function(){editMode=!editMode;$('#plScreen').classList.toggle('edit',editMode);this.textContent=editMode?'Listo':'Editar'});
+$('#plCards').addEventListener('click',function(e){
+  var dl=e.target.closest('[data-del]'),pk=e.target.closest('[data-pick]');
+  if(dl){
+    var i=+dl.dataset.del,real=places.filter(function(x){return !x.pv}).length;
+    if(real<=1){msg('Debe quedar al menos un lugar.');return}
+    var was=i===active;places.splice(i,1);
+    if(was){active=-1;save();go(Math.min(i,places.length-1));openPlaces()}else{if(i<active)active--;save();dots();renderCards()}
+    return;
+  }
+  if(pk&&!editMode)go(+pk.dataset.pick);
 });
+function samePlace(a,b){return Math.abs(a.lat-b.lat)<0.01&&Math.abs(a.lon-b.lon)<0.01&&a.name===b.name}
+function syncPv(){var on=!!(places[active]&&places[active].pv);$('#pvbar').hidden=!on;document.body.classList.toggle('pvmode',on)}
+function startPreview(p){
+  closeAll();
+  var k=places.findIndex(function(x){return !x.pv&&samePlace(x,p)});
+  if(k>=0){active=-1;go(k);return}
+  if(!(places[active]&&places[active].pv))pvPrev=active;
+  places=places.filter(function(x){return !x.pv});
+  places.push({name:p.name,region:p.region,lat:p.lat,lon:p.lon,pv:true});
+  active=-1;go(places.length-1);
+}
+function cancelPreview(){places=places.filter(function(x){return !x.pv});active=-1;go(Math.max(0,Math.min(pvPrev,places.length-1)))}
+function confirmPreview(){var p=places[active];if(!p||!p.pv)return;delete p.pv;save();dots();syncPv();msg(p.name+' se añadió a tus lugares.')}
+$('#pvClose').addEventListener('click',cancelPreview);
+$('#pvAdd').addEventListener('click',confirmPreview);
+
+/* Elegir un punto en el mapa */
+var pickMode=false,pickLL=null,pickMarker=null;
+function startPick(){
+  if(!window.L){msg('El mapa no está disponible ahora.');return}
+  closePlaces();pickMode=true;pickLL=null;$('#pickOk').disabled=true;
+  $('#mapFull').classList.add('pick');$('#mapTitle').textContent='Elige un lugar';
+  openFull();clearInterval(bigTimer);
+  if(big)big.setView([8.6,-80.1],7);
+}
+function onBigClick(e){
+  if(!pickMode)return;var la=e.latlng.lat,lo=e.latlng.lng;
+  if(la<7||la>10||lo<-83.3||lo>-77){msg('Elige un punto dentro de Panamá.');return}
+  pickLL=[la,lo];$('#pickOk').disabled=false;
+  if(pickMarker)pickMarker.setLatLng(pickLL);else pickMarker=L.marker(pickLL,{icon:dotIcon(),interactive:false,keyboard:false}).addTo(big);
+}
+$('#pickOk').addEventListener('click',function(){
+  if(!pickLL)return;var la=Math.round(pickLL[0]*1000)/1000,lo=Math.round(pickLL[1]*1000)/1000;
+  var best=null,bd=1e9;PLACES.forEach(function(p){var d=distKm(la,lo,p.lat,p.lon);if(d<bd){bd=d;best=p}});
+  var base={name:'Lugar elegido',region:best?best.region:'',lat:la,lon:lo};
+  closeFull();msg('Buscando el nombre del lugar…');
+  fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&addressdetails=1&accept-language=es&lat='+la+'&lon='+lo).then(function(r){return r.json()}).then(function(j){
+    var a=(j&&j.address)||{};base.name=String(a.suburb||a.neighbourhood||a.hamlet||a.village||a.town||a.city||a.county||'Lugar elegido').slice(0,60);
+    var st=String(a.state||'').replace(/^Provincia de /i,'').slice(0,60);if(st)base.region=st;
+  }).catch(function(){}).then(function(){startPreview(base)});
+});
+$('#btnPick').addEventListener('click',startPick);
 
 var qTimer=null,online=[];
 function addPlace(p){
-  var k=places.findIndex(function(x){return Math.abs(x.lat-p.lat)<0.01&&Math.abs(x.lon-p.lon)<0.01&&x.name===p.name});
-  if(k<0){places.push(p);k=places.length-1}
+  var k=places.findIndex(function(x){return !x.pv&&samePlace(x,p)});
+  if(k<0){places=places.filter(function(x){return !x.pv});places.push(p);k=places.length-1}
   active=-1;go(k);
 }
 function showResults(q){
@@ -861,16 +959,16 @@ function showResults(q){
   $('#results')._all=all;
   $('#searchHint').textContent=n&&!all.length?'No hay coincidencias en la lista de lugares.':(n?'':'Lugares frecuentes. Escribe para buscar otro.');
 }
-$('#results').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(b){addPlace($('#results')._all[+b.dataset.add])}});
+$('#results').addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(b){startPreview($('#results')._all[+b.dataset.add])}});
 $('#q').addEventListener('input',function(){
-  var q=this.value;online=[];showResults(q);clearTimeout(qTimer);
+  var q=this.value,has=q.trim().length>0;online=[];showResults(q);$('#plCards').hidden=has;$('#results').hidden=!has;if(!has)$('#searchHint').textContent='';clearTimeout(qTimer);
   if(q.trim().length<3)return;
   qTimer=setTimeout(function(){
     var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},6000);
     fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=pa&limit=8&addressdetails=1&accept-language=es&q='+encodeURIComponent(q),{signal:ctrl.signal}).then(function(r){return r.json()}).then(function(arr){
       clearTimeout(to);if($('#q').value!==q)return;
       var seen={};online=arr.filter(function(r){return ['place','boundary','highway'].indexOf(r.class)>=0}).map(function(r){var a=r.address||{};return {name:r.name||r.display_name.split(',')[0],region:[a.suburb||a.city_district||a.town||a.village,a.state||a.county].filter(Boolean).join(', ')||'Panamá',lat:parseFloat(r.lat),lon:parseFloat(r.lon)}}).filter(function(p){var k=norm(p.name+p.region);if(seen[k])return false;seen[k]=1;return true});
-      showResults(q);
+      showResults(q);$('#results').hidden=false;
     }).catch(function(){clearTimeout(to)});
   },450);
 });
@@ -878,7 +976,7 @@ $('#q').addEventListener('input',function(){
 /* Deslizar para cambiar de lugar */
 var sx=0,sy=0,skip=false;
 document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;skip=!!e.target.closest('.hscroll,.scrim,.radar-map,.mapfull')},{passive:true});
-document.addEventListener('touchend',function(e){if(skip)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<45){go(dx<0?active+1:active-1)}},{passive:true});
+document.addEventListener('touchend',function(e){if(skip||(places[active]&&places[active].pv))return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<45){go(dx<0?active+1:active-1)}},{passive:true});
 
 /* Actualización automática: cada 10 minutos, sin recargar la página */
 setInterval(function(){refresh()},10*60*1000);
