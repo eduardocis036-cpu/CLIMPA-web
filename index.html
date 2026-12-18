@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClimPa">
-<meta name="climpa-version" content="4">
+<meta name="climpa-version" content="5">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
@@ -226,6 +226,7 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.45}
       <button class="link" id="btnOpenMap" style="font-size:12px">Abrir mapa</button>
     </div>
     <div class="radar-map" id="radarMap"></div>
+    <p class="hint" style="margin:8px 0 0">Muestra la lluvia de los últimos minutos. No es un pronóstico.</p>
   </div>
   <div id="bottom"></div>
 </div>
@@ -397,7 +398,7 @@ function model(d){
 }
 
 /* ---------- Estado ---------- */
-var W=null,status='loading',reqId=0,VERSION=4,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
+var W=null,status='loading',reqId=0,VERSION=5,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
 
 function loadExtra(p){AQ=store.get(aqKey(p),null);MAR=store.get(marKey(p),null)}
 function fetchAQ(p){
@@ -458,7 +459,22 @@ function banner(){
   return '';
 }
 var WARN='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>';
-function activeAlerts(list){var now=panamaNow();return (list||[]).filter(function(a){return a&&a.texto&&(!a.vigente_hasta||a.vigente_hasta>=now)}).slice(0,5)}
+function alertMs(x){
+  if(!x||typeof x!=='string')return NaN;
+  var t=x.trim();if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(t))t+='-05:00';
+  return Date.parse(t);
+}
+function activeAlerts(list){
+  var now=Date.now(),H=36e5;
+  return (list||[]).filter(function(a){
+    if(!a||!a.texto)return false;
+    var pub=alertMs(a.fecha),start=alertMs(a.vigente_desde);if(isNaN(start))start=pub;
+    var end=alertMs(a.vigente_hasta);if(isNaN(end))end=isNaN(pub)?NaN:pub+72*H;
+    if(isNaN(end))return false;
+    if(!isNaN(start)&&start>now)return false;
+    return end>=now;
+  }).slice(0,5)
+}
 function loadAlerts(){
   return fetch('alertas.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
     alerts=(j&&j.avisos)||[];store.set('climpa_alerts',alerts);
