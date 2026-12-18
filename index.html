@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClimPa">
-<meta name="climpa-version" content="7">
+<meta name="climpa-version" content="8">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
@@ -338,7 +338,8 @@ var PLACES=[
 var places=store.get('climpa_places',null);
 if(!Array.isArray(places)||!places.length){places=[PLACES[0]]}
 var active=Math.min(store.get('climpa_active',0)||0,places.length-1);
-var ADMIN=location.hash==='#admin';
+var ADMIN=false;
+try{if(location.hash==='#admin')localStorage.setItem('climpa_admin','1');if(location.hash==='#admin-off')localStorage.removeItem('climpa_admin');ADMIN=localStorage.getItem('climpa_admin')==='1'||location.hash==='#admin'}catch(e){ADMIN=location.hash==='#admin'}
 var alerts=store.get('climpa_alerts',[]);
 function save(){store.set('climpa_places',places);store.set('climpa_active',active)}
 
@@ -411,7 +412,7 @@ function model(d){
 }
 
 /* ---------- Estado ---------- */
-var W=null,status='loading',reqId=0,VERSION=7,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
+var W=null,status='loading',reqId=0,VERSION=8,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
 
 function loadExtra(p){AQ=store.get(aqKey(p),null);MAR=store.get(marKey(p),null)}
 function fetchAQ(p){
@@ -897,7 +898,7 @@ function checkUpdate(){
   fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('x');return r.text()}).then(function(t){
     var m=t.match(/name="climpa-version"\s+content="(\d+)"/);if(!m)return;var v=+m[1];
     if(v>VERSION){var g='climpa_upd_'+v,seen=false;try{seen=sessionStorage.getItem(g)==='1';sessionStorage.setItem(g,'1')}catch(e){}
-      if(!seen){location.replace(location.pathname+'?v='+v)}}
+      if(!seen){location.replace(location.pathname+'?v='+v+location.hash)}}
   }).catch(function(){});
 }
 setTimeout(checkUpdate,2500);
