@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClimPa">
-<meta name="climpa-version" content="5">
+<meta name="climpa-version" content="7">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
@@ -93,6 +93,11 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .alert p{margin:8px 0 0;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .alert{cursor:pointer}
 .alert .sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.agrid .alert{margin:0;padding:12px;display:flex;flex-direction:column;gap:6px}
+.agrid .alert h2{font-size:11px}
+.agrid .alert .at{font-size:14px;font-weight:700;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.agrid .alert .meta{margin:0}
 .alert .more{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:600;color:#ffd08a;background:none;border:0;padding:0}
 .alert:active{transform:scale(.99)}
 .mlink{color:#9cc9ff;text-decoration:underline}
@@ -268,7 +273,15 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.45}
   <label for="alertText" class="hint" style="display:block;margin:12px 0 6px">Texto del aviso</label>
   <textarea class="field" id="alertText" placeholder="Ej.: Aviso de vigilancia por lluvias para…"></textarea>
   <label for="alertHours" class="hint" style="display:block;margin:12px 0 6px">Vigente por</label>
-  <select class="field" id="alertHours"><option value="6">6 horas</option><option value="12">12 horas</option><option value="24" selected>24 horas</option><option value="48">48 horas</option><option value="72">72 horas</option></select>
+  <select class="field" id="alertHours"><option value="6">6 horas</option><option value="12">12 horas</option><option value="24" selected>24 horas</option><option value="48">48 horas</option><option value="72">72 horas (3 días)</option><option value="96">4 días</option><option value="120">5 días</option><option value="168">7 días</option><option value="240">10 días</option></select>
+  <label for="alertUntil" class="hint" style="display:block;margin:12px 0 6px">O fecha y hora exactas de vencimiento (opcional, tiene prioridad)</label>
+  <input class="field" id="alertUntil" type="datetime-local">
+  <label for="alertSince" class="hint" style="display:block;margin:12px 0 6px">Empieza el (opcional; si lo dejas vacío, empieza ya)</label>
+  <input class="field" id="alertSince" type="datetime-local">
+  <label for="alertSum" class="hint" style="display:block;margin:12px 0 6px">Resumen corto (opcional)</label>
+  <input class="field" id="alertSum" maxlength="200" autocomplete="off" placeholder="Una frase para la tarjeta">
+  <label for="alertRec" class="hint" style="display:block;margin:12px 0 6px">Recomendación (opcional)</label>
+  <textarea class="field" id="alertRec" style="min-height:70px"></textarea>
   <p class="hint" style="margin:12px 0 6px">Zonas afectadas. Si no marcas ninguna, el aviso vale para todo el país.</p>
   <div class="provs" id="provBoxes"></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="alertGen">Generar texto</button><button class="btn ghost" id="alertClear">Quitar todos los avisos</button></div>
@@ -398,7 +411,7 @@ function model(d){
 }
 
 /* ---------- Estado ---------- */
-var W=null,status='loading',reqId=0,VERSION=5,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
+var W=null,status='loading',reqId=0,VERSION=7,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
 
 function loadExtra(p){AQ=store.get(aqKey(p),null);MAR=store.get(marKey(p),null)}
 function fetchAQ(p){
@@ -464,14 +477,14 @@ function alertMs(x){
   var t=x.trim();if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(t))t+='-05:00';
   return Date.parse(t);
 }
-function activeAlerts(list){
+function activeAlerts(list,keepFuture){
   var now=Date.now(),H=36e5;
   return (list||[]).filter(function(a){
     if(!a||!a.texto)return false;
     var pub=alertMs(a.fecha),start=alertMs(a.vigente_desde);if(isNaN(start))start=pub;
     var end=alertMs(a.vigente_hasta);if(isNaN(end))end=isNaN(pub)?NaN:pub+72*H;
     if(isNaN(end))return false;
-    if(!isNaN(start)&&start>now)return false;
+    if(!keepFuture&&!isNaN(start)&&start>now)return false;
     return end>=now;
   }).slice(0,5)
 }
@@ -508,13 +521,21 @@ function alertSummary(a){
 function alertHtml(){
   var prov=provOf(places[active]),all=activeAlerts(alerts),h='';
   var mine=all.filter(function(a){return alertApplies(a,prov)}),others=all.filter(function(a){return !alertApplies(a,prov)});
+  var multi=false;
+  if(mine.length>1){
+    h+='<div class="agrid">'+mine.map(function(a){
+      var ttl=a.titulo||(a.resumen||a.texto||'').slice(0,70),hasta=a.vigente_hasta?'Hasta '+a.vigente_hasta.slice(8,10)+'/'+a.vigente_hasta.slice(5,7):'';
+      return '<div class="card alert" role="button" tabindex="0" data-al="'+esc(alertKey(a))+'"><h2>'+WARN+esc(a.fuente||'IMHPA')+'</h2><p class="at">'+esc(ttl)+'</p>'+(hasta?'<div class="meta">'+esc(hasta)+'</div>':'')+'<span class="more" style="margin:0">Ver ›</span></div>';
+    }).join('')+'</div>';
+    multi=true;mine=[];
+  }
   mine.forEach(function(a){
     var when=a.fecha?a.fecha.slice(8,10)+'/'+a.fecha.slice(5,7)+' '+t12(a.fecha):'';
     var zonas=a.provincias&&a.provincias.length?'Zonas: '+a.provincias.join(', '):'Todo el país';
     var key=(a.fecha||'')+'|'+(a.titulo||'').slice(0,40);
     h+='<div class="card alert" role="button" tabindex="0" data-al="'+esc(key)+'"><h2>'+WARN+esc(a.fuente||'IMHPA')+' · Aviso</h2>'+(a.titulo?'<p style="font-weight:700">'+esc(a.titulo)+'</p>':'')+'<p class="sum">'+esc(a.resumen||alertSummary(a))+'</p><div class="meta" style="margin-top:8px">'+esc(zonas)+(when?' · Publicado: '+esc(when):'')+'</div><span class="more">Ver detalles ›</span></div>';
   });
-  if(!mine.length)h+='<div class="addalert">Sin avisos registrados'+(prov?' para '+esc(prov):'')+'. Consulta siempre al <a class="link" href="https://www.imhpa.gob.pa/" target="_blank" rel="noopener noreferrer">IMHPA</a>.</div>';
+  if(!mine.length&&!multi)h+='<div class="addalert">Sin avisos registrados'+(prov?' para '+esc(prov):'')+'. Consulta siempre al <a class="link" href="https://www.imhpa.gob.pa/" target="_blank" rel="noopener noreferrer">IMHPA</a>.</div>';
   if(others.length){var z=[];others.forEach(function(a){(a.provincias||[]).forEach(function(x){if(z.indexOf(x)<0)z.push(x)})});h+='<div class="addalert">Hay avisos vigentes en otras zonas: '+esc(z.join(', '))+'.</div>'}
   if(ADMIN)h+='<button class="addalert" id="openAlert">+ Preparar un aviso (administrador)</button>';
   return h;
@@ -757,10 +778,16 @@ function genAlerts(clear){
   var list=[];
   if(!clear){
     var txt=$('#alertText').value.trim(),now=panamaNow();
-    list=activeAlerts(alerts);
+    list=activeAlerts(alerts,true);
     if(txt){
       var hrs=+$('#alertHours').value||24,until=new Date(new Date(now+':00Z').getTime()+hrs*3600000).toISOString().slice(0,16);
+      var ux=$('#alertUntil').value,sx=$('#alertSince').value;
+      if(ux){if(ux<=now){msg('La fecha de vencimiento ya pasó. Revísala.');return}until=ux.slice(0,16)}
+      if(sx&&sx>=until){msg('El inicio debe ser antes del vencimiento.');return}
       var item={titulo:$('#alertTitle').value.trim().slice(0,120),texto:txt.slice(0,2000),fecha:now,vigente_hasta:until,fuente:'IMHPA'};
+      if(sx)item.vigente_desde=sx.slice(0,16);
+      var rs=$('#alertSum').value.trim(),rc=$('#alertRec').value.trim();
+      if(rs)item.resumen=rs.slice(0,200);if(rc)item.recomendacion=rc.slice(0,600);
       var zs=Array.prototype.map.call(document.querySelectorAll('#provBoxes input:checked'),function(i){return i.value});
       if(zs.length)item.provincias=zs;
       list.unshift(item);
