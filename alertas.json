@@ -1,6 +1,22 @@
 {
   "avisos": [
     {
+      "titulo": "AVISO DE VIGILANCIA",
+      "texto": "- Ante las condiciones atmosféricas registradas en el país, se da inicio a la temporada de vigilancia y pronóstico de incendios. De acuerdo con los últimos datos satelitales de NASA FIRMS, en las últimas 24 horas han comenzado a\nregistrarse algunos focos de calor significativos en la vertiente del Pacífico.\n- Pronóstico de peligro: Debido a las condiciones atmosféricas previstas para los próximos días, la propagación de incendios podría ser rápida. El nivel de peligro en las provincias del Pacífico se sitúa en una escala de Moderado a Muy Alto.\n- Se insta a la población a evitar cualquier tipo de quema, ya que la probabilidad de desastre es elevada bajo este escenario. Los estamentos de seguridad estar preparados con las medidas de acción y mitigación contra incendios de gran extensión.\nTiempo de validez: 16/12/2026 a 11:00 a.m. del 22/12/2026 11:59 p.m.",
+      "fecha": "2026-12-17T20:52",
+      "vigente_hasta": "2026-12-20T20:52",
+      "fuente": "IMHPA",
+      "provincias": [
+        "Panamá",
+        "Panamá Oeste",
+        "Coclé",
+        "Veraguas",
+        "Herrera",
+        "Los Santos",
+        "Chiriquí"
+      ]
+    },
+    {
       "titulo": "Vigilancia por condiciones ventosas",
       "texto": "Aviso de vigilancia por condiciones ventosas. Se presenta un período de condiciones ventosas significativas sobre el país, debido al desplazamiento de amplios sistemas anticiclónicos sobre el Caribe y el Atlántico, lo que genera la intensificación de los vientos alisios del norte en nuestra región. Vientos previstos con velocidades sostenidas de 10 a 30 km/h e intervalos de ráfagas de entre 25 y 55 km/h en el país. En los sectores montañosos, las ráfagas podrían alcanzar los 65 km/h o más. Predominarán vientos de dirección noroeste, norte y noreste sobre gran parte del istmo panameño, mientras que en Chiriquí serán más variables, con componentes norte, noreste y sur. Áreas bajo aviso: Cordillera Central, Veraguas, Colón, Comarca de Guna Yala, Los Santos, Herrera, Coclé, Panamá Oeste, Panamá, Darién, Comarca Emberá y ambos sectores marítimos del país.",
       "resumen": "Se presenta un período de condiciones ventosas significativas sobre todo el país.",
