@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClimPa">
-<meta name="climpa-version" content="8">
+<meta name="climpa-version" content="11">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap">
@@ -284,6 +284,9 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.45}
   <textarea class="field" id="alertRec" style="min-height:70px"></textarea>
   <p class="hint" style="margin:12px 0 6px">Zonas afectadas. Si no marcas ninguna, el aviso vale para todo el país.</p>
   <div class="provs" id="provBoxes"></div>
+  <div id="subBoxes"></div>
+  <label for="alertDet" class="hint" style="display:block;margin:12px 0 6px">Otra parte específica (opcional), tal como la escribe el IMHPA</label>
+  <input class="field" id="alertDet" maxlength="120" autocomplete="off" placeholder="Ej.: Panamá Este, norte de Coclé">
   <div class="row" style="margin-top:12px"><button class="btn" id="alertGen">Generar texto</button><button class="btn ghost" id="alertClear">Quitar todos los avisos</button></div>
   <div id="alertOut" hidden>
     <p class="hint">1. Copia el texto. 2. Abre alertas.json en GitHub. 3. Borra todo lo que hay, pega esto y toca Commit changes.</p>
@@ -412,7 +415,7 @@ function model(d){
 }
 
 /* ---------- Estado ---------- */
-var W=null,status='loading',reqId=0,VERSION=8,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
+var W=null,status='loading',reqId=0,VERSION=11,AQ=null,MAR=null,aqKey=function(p){return 'climpa_aq_'+p.lat+'_'+p.lon},marKey=function(p){return 'climpa_mar_'+p.lat+'_'+p.lon},cacheKey=function(p){return 'climpa_cache_'+p.lat+'_'+p.lon};
 
 function loadExtra(p){AQ=store.get(aqKey(p),null);MAR=store.get(marKey(p),null)}
 function fetchAQ(p){
@@ -497,17 +500,30 @@ function loadAlerts(){
 var PROVS=['Panamá','Panamá Oeste','Colón','Coclé','Veraguas','Herrera','Los Santos','Chiriquí','Bocas del Toro','Darién','Guna Yala','Emberá-Wounaan','Ngäbe-Buglé'];
 var PROV_ORDER=PROVS.slice().sort(function(a,b){return b.length-a.length});
 function provOf(p){var r=norm(p.region||'');for(var i=0;i<PROV_ORDER.length;i++){if(r.indexOf(norm(PROV_ORDER[i]))>=0)return PROV_ORDER[i]}return null}
-function alertApplies(a,prov){var l=a.provincias;if(!l||!l.length||!prov)return true;var n=norm(prov);return l.some(function(x){return norm(x)===n})}
+var SUBS={'Chiriquí':['Tierras altas','Tierras bajas'],'Veraguas':['Norte','Centro','Sur'],'Colón':['Costa arriba','Costa abajo'],'Emberá-Wounaan':['Norte (Cémaco)','Sur (Sambú)']};
+var SUBOF={'Boquete':'Tierras altas','Volcán':'Tierras altas','Cerro Punta':'Tierras altas','David':'Tierras bajas','Puerto Armuelles':'Tierras bajas','Dolega':'Tierras bajas','Gualaca':'Tierras bajas','San Félix':'Tierras bajas','Remedios':'Tierras bajas','Portobelo':'Costa arriba','Miguel de la Borda':'Costa abajo'};
+function subOf(p){return p.sub||SUBOF[p.name]||null}
+function subList(a,prov){var m=a.subzonas;if(!m||!prov)return null;for(var k in m){if(norm(k)===norm(prov)&&m[k]&&m[k].length)return m[k]}return null}
+function zonasTxt(a){
+  if(!a.provincias||!a.provincias.length)return 'Todo el país';
+  return a.provincias.map(function(x){var l=subList(a,x);return l?x+' ('+l.join(', ').toLowerCase()+')':x}).join(', ');
+}
+function zonasFull(a){var z=zonasTxt(a);return a.detalle_zonas&&a.provincias&&a.provincias.length?z+' · '+a.detalle_zonas:z}
+function alertApplies(a,prov,sub){
+  var l=a.provincias;if(!l||!l.length||!prov)return true;var n=norm(prov);
+  if(!l.some(function(x){return norm(x)===n}))return false;
+  return true; /* las subzonas son solo de referencia: el aviso le llega a toda la provincia */
+}
 function alertKey(a){return (a.fecha||'')+'|'+(a.titulo||'').slice(0,40)}
 function fmtAl(x){return x?x.slice(8,10)+'/'+x.slice(5,7)+' '+t12(x):''}
 function showAlert(k){
   var a=alerts.filter(function(x){return alertKey(x)===k})[0];if(!a)return;
-  var zonas=a.provincias&&a.provincias.length?a.provincias.join(', '):'Todo el país';
+  var zonas=zonasFull(a);
   $('#mTitle').textContent='Aviso del '+(a.fuente||'IMHPA');
   var h=(a.titulo?'<p class="mval" style="font-size:22px;font-weight:600">'+esc(a.titulo)+'</p>':'')
    +'<div class="msec">Qué dice el aviso</div><p class="mtxt" style="white-space:pre-wrap">'+esc(a.texto)+'</p>'
    +(a.recomendacion?'<div class="msec">Recomendación</div><p class="mtxt">'+esc(a.recomendacion)+'</p>':'')
-   +'<div class="msec">Zonas</div><p class="mtxt">'+esc(zonas)+'</p>'
+   +'<div class="msec">Zonas</div><p class="mtxt">'+esc(zonas)+(a.subzonas&&Object.keys(a.subzonas).length?'<br><span style="color:var(--ink-3)">El aviso señala partes específicas de la provincia. Revisa si tu zona está incluida.</span>':'')+'</p>'
    +'<div class="msec">Vigencia</div><p class="mtxt">'+(a.fecha?'Desde: '+esc(fmtAl(a.fecha)):'')+(a.vigente_hasta?'<br>Hasta: '+esc(fmtAl(a.vigente_hasta)):'')+'</p>'
    +'<div class="msec">Emitido por</div><p class="mtxt">'+esc(a.fuente||'IMHPA')+'<br><a class="mlink" href="https://www.imhpa.gob.pa/" target="_blank" rel="noopener noreferrer">Ver sitio oficial del IMHPA</a></p>';
   $('#mBody').innerHTML=h;open('#scrimMetric');
@@ -521,7 +537,7 @@ function alertSummary(a){
 }
 function alertHtml(){
   var prov=provOf(places[active]),all=activeAlerts(alerts),h='';
-  var mine=all.filter(function(a){return alertApplies(a,prov)}),others=all.filter(function(a){return !alertApplies(a,prov)});
+  var sub=subOf(places[active]),mine=all.filter(function(a){return alertApplies(a,prov,sub)}),others=all.filter(function(a){return !alertApplies(a,prov,sub)});
   var multi=false;
   if(mine.length>1){
     h+='<div class="agrid">'+mine.map(function(a){
@@ -532,12 +548,12 @@ function alertHtml(){
   }
   mine.forEach(function(a){
     var when=a.fecha?a.fecha.slice(8,10)+'/'+a.fecha.slice(5,7)+' '+t12(a.fecha):'';
-    var zonas=a.provincias&&a.provincias.length?'Zonas: '+a.provincias.join(', '):'Todo el país';
+    var zonas=a.provincias&&a.provincias.length?'Zonas: '+zonasFull(a):'Todo el país';
     var key=(a.fecha||'')+'|'+(a.titulo||'').slice(0,40);
     h+='<div class="card alert" role="button" tabindex="0" data-al="'+esc(key)+'"><h2>'+WARN+esc(a.fuente||'IMHPA')+' · Aviso</h2>'+(a.titulo?'<p style="font-weight:700">'+esc(a.titulo)+'</p>':'')+'<p class="sum">'+esc(a.resumen||alertSummary(a))+'</p><div class="meta" style="margin-top:8px">'+esc(zonas)+(when?' · Publicado: '+esc(when):'')+'</div><span class="more">Ver detalles ›</span></div>';
   });
   if(!mine.length&&!multi)h+='<div class="addalert">Sin avisos registrados'+(prov?' para '+esc(prov):'')+'. Consulta siempre al <a class="link" href="https://www.imhpa.gob.pa/" target="_blank" rel="noopener noreferrer">IMHPA</a>.</div>';
-  if(others.length){var z=[];others.forEach(function(a){(a.provincias||[]).forEach(function(x){if(z.indexOf(x)<0)z.push(x)})});h+='<div class="addalert">Hay avisos vigentes en otras zonas: '+esc(z.join(', '))+'.</div>'}
+  if(others.length){var z=[];others.forEach(function(a){zonasTxt(a).split(/, (?![^(]*\))/).forEach(function(x){if(z.indexOf(x)<0)z.push(x)})});h+='<div class="addalert">Hay avisos vigentes en otras zonas: '+esc(z.join(', '))+'.</div>'}
   if(ADMIN)h+='<button class="addalert" id="openAlert">+ Preparar un aviso (administrador)</button>';
   return h;
 }
@@ -682,6 +698,17 @@ function showMetric(k){
   $('#mBody').innerHTML='<p class="mval">'+esc(d.value)+'</p><div class="msec">Qué significa</div><p class="mtxt">'+esc(d.desc)+'</p><div class="msec">Rangos</div><p class="mtxt">'+esc(d.range)+'</p><div class="msec">Recomendaciones</div><ul class="mtips">'+d.tips.map(function(t){return '<li>'+esc(t)+'</li>'}).join('')+'</ul>';
   open('#scrimMetric');
 }
+function buildSubBoxes(){
+  var h='';
+  Array.prototype.forEach.call(document.querySelectorAll('#provBoxes input:checked'),function(i){
+    var l=SUBS[i.value];if(!l)return;
+    h+='<div style="margin-top:10px"><p class="hint" style="margin:0 0 6px">'+esc(i.value)+': ¿una parte en especial? Si no marcas nada, vale para toda la provincia.</p><div class="provs">'+l.map(function(x){return '<label><input type="checkbox" data-sub="'+esc(i.value)+'" value="'+esc(x)+'"> '+esc(x)+'</label>'}).join('')+'</div></div>';
+  });
+  var keep={};Array.prototype.forEach.call(document.querySelectorAll('#subBoxes input:checked'),function(i){keep[i.dataset.sub+'|'+i.value]=1});
+  $('#subBoxes').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('#subBoxes input'),function(i){if(keep[i.dataset.sub+'|'+i.value])i.checked=true});
+}
+$('#provBoxes').addEventListener('change',buildSubBoxes);
 function buildProvBoxes(){$('#provBoxes').innerHTML=PROVS.map(function(p,i){return '<label><input type="checkbox" value="'+esc(p)+'" id="pv'+i+'"> '+esc(p)+'</label>'}).join('')}
 
 /* ---------- Mapa y radar ---------- */
@@ -791,6 +818,9 @@ function genAlerts(clear){
       if(rs)item.resumen=rs.slice(0,200);if(rc)item.recomendacion=rc.slice(0,600);
       var zs=Array.prototype.map.call(document.querySelectorAll('#provBoxes input:checked'),function(i){return i.value});
       if(zs.length)item.provincias=zs;
+      var sz={};Array.prototype.forEach.call(document.querySelectorAll('#subBoxes input:checked'),function(i){if(zs.indexOf(i.dataset.sub)>=0)(sz[i.dataset.sub]=sz[i.dataset.sub]||[]).push(i.value)});
+      if(Object.keys(sz).length)item.subzonas=sz;
+      var dt=$('#alertDet').value.trim();if(dt&&zs.length)item.detalle_zonas=dt.slice(0,120);
       list.unshift(item);
     }
   }
