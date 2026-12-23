@@ -1,41 +1,53 @@
 {
   "avisos": [
     {
-      "titulo": "AVISO DE VIGILANCIA",
-      "texto": "- Ante las condiciones atmosféricas registradas en el país, se da inicio a la temporada de vigilancia y pronóstico de incendios. De acuerdo con los últimos datos satelitales de NASA FIRMS, en las últimas 24 horas han comenzado a\nregistrarse algunos focos de calor significativos en la vertiente del Pacífico.\n- Pronóstico de peligro: Debido a las condiciones atmosféricas previstas para los próximos días, la propagación de incendios podría ser rápida. El nivel de peligro en las provincias del Pacífico se sitúa en una escala de Moderado a Muy Alto.\n- Se insta a la población a evitar cualquier tipo de quema, ya que la probabilidad de desastre es elevada bajo este escenario. Los estamentos de seguridad estar preparados con las medidas de acción y mitigación contra incendios de gran extensión.\nTiempo de validez: 16/12/2026 a 11:00 a.m. del 22/12/2026 11:59 p.m.",
-      "fecha": "2026-12-17T20:52",
-      "vigente_hasta": "2026-12-20T20:52",
+      "titulo": "Vigilancia por sensación térmica elevada",
+      "texto": "Aviso de vigilancia por sensación térmica elevada. Debido a la poca cobertura nubosa y a la mayor radiación incidente, se espera que las temperaturas máximas alcancen entre 33 °C y 36 °C, principalmente en la vertiente del Pacífico. Por ello se espera una sensación térmica elevada, que superará los 36 °C y podría llegar a 42 °C; las más elevadas se esperan en el oriente, centro y occidente de la vertiente del Pacífico y en la Región Metropolitana. Para la mitad de la semana se espera que los valores altos se extiendan también a la vertiente del Caribe. Desde tempranas horas de la mañana existe la probabilidad de que se perciban estos aumentos. Las condiciones previstas pueden llegar a categoría de Peligro. Áreas bajo aviso: Chiriquí, Ngäbe-Buglé (sur), Veraguas (centro y sur), Herrera, Los Santos, Coclé, Panamá Oeste, Panamá, Darién y Emberá-Wounaan.",
+      "resumen": "Calor intenso con sensación térmica que podría pasar de 36 °C y llegar a 42 °C.",
+      "recomendacion": "Precaución por posibles golpes de calor: mantenerse hidratado.",
+      "fecha": "2026-12-21T09:00",
+      "vigente_desde": "2026-12-21T09:00",
+      "vigente_hasta": "2026-12-24T20:00",
       "fuente": "IMHPA",
       "provincias": [
-        "Panamá",
-        "Panamá Oeste",
-        "Coclé",
+        "Chiriquí",
+        "Ngäbe-Buglé",
         "Veraguas",
         "Herrera",
         "Los Santos",
-        "Chiriquí"
-      ]
-    },
-    {
-      "titulo": "Vigilancia por condiciones ventosas",
-      "texto": "Aviso de vigilancia por condiciones ventosas. Se presenta un período de condiciones ventosas significativas sobre el país, debido al desplazamiento de amplios sistemas anticiclónicos sobre el Caribe y el Atlántico, lo que genera la intensificación de los vientos alisios del norte en nuestra región. Vientos previstos con velocidades sostenidas de 10 a 30 km/h e intervalos de ráfagas de entre 25 y 55 km/h en el país. En los sectores montañosos, las ráfagas podrían alcanzar los 65 km/h o más. Predominarán vientos de dirección noroeste, norte y noreste sobre gran parte del istmo panameño, mientras que en Chiriquí serán más variables, con componentes norte, noreste y sur. Áreas bajo aviso: Cordillera Central, Veraguas, Colón, Comarca de Guna Yala, Los Santos, Herrera, Coclé, Panamá Oeste, Panamá, Darién, Comarca Emberá y ambos sectores marítimos del país.",
-      "resumen": "Se presenta un período de condiciones ventosas significativas sobre todo el país.",
-      "recomendacion": "Mantener precaución ante la posible caída de árboles y el desprendimiento de objetos mal instalados o deteriorados.",
-      "fecha": "2026-12-16T12:10",
-      "vigente_hasta": "2026-12-20T23:59",
-      "fuente": "IMHPA",
-      "provincias": [
-        "Panamá",
-        "Panamá Oeste",
-        "Colón",
         "Coclé",
-        "Veraguas",
-        "Herrera",
-        "Los Santos",
-        "Guna Yala",
+        "Panamá Oeste",
+        "Panamá",
         "Darién",
         "Emberá-Wounaan"
-      ]
+      ],
+      "subzonas": {
+        "Veraguas": [
+          "Centro",
+          "Sur"
+        ]
+      },
+      "detalle_zonas": "Ngäbe-Buglé (sur)"
+    },
+    {
+      "titulo": "Vigilancia por mareas altas en el Pacífico",
+      "texto": "Aviso de vigilancia por mareas altas en el Pacífico. A partir del 23 de diciembre se prevén mareas vivas en el litoral del Pacífico, coincidiendo con la luna cerca del perigeo. Se registrarán mareas altas entre los 15.4 pies (4.69 metros) y 17.2 pies (5.24 metros) en este período. Se esperan oleajes dentro del promedio; sin embargo, a partir del 25 de diciembre se prevé la intensificación de los vientos y el aumento en la altura de las olas. Debido a esto, se prevén condiciones marítimas de precaución en el Pacífico Central. Estas condiciones favorecen la posibilidad de inundaciones en zonas costeras. Alturas de olas previstas: Pacífico Occidental (Golfo de Chiriquí) 0.5 a 1.2 m, condiciones favorables; Pacífico Central (Península de Azuero y sur de Veraguas) 0.5 a 1.8 m, con precaución; Pacífico Oriental (Golfo de Panamá y Darién) 0.4 a 1.8 m, con precaución.",
+      "resumen": "Mareas vivas en el Pacífico, de 4.69 a 5.24 m; posibles inundaciones en zonas costeras.",
+      "recomendacion": "Seguir las normas y medidas de los estamentos de seguridad. Precaución para bañistas y botes artesanales.",
+      "fecha": "2026-12-22T22:00",
+      "vigente_desde": "2026-12-22T22:00",
+      "vigente_hasta": "2026-12-26T23:59",
+      "fuente": "IMHPA",
+      "provincias": [
+        "Chiriquí",
+        "Veraguas",
+        "Herrera",
+        "Los Santos",
+        "Panamá Oeste",
+        "Panamá",
+        "Darién"
+      ],
+      "detalle_zonas": "Golfo de Chiriquí, Península de Azuero, sur de Veraguas, Golfo de Panamá y Darién (litoral del Pacífico)"
     }
   ]
 }
